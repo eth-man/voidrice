@@ -43,7 +43,8 @@ while IFS= read -r f; do
 		*sh)   sh -n "$p" 2>/dev/null   || { fail "sh syntax error: $f"; bad=1; }
 		       # bash-only constructs under a POSIX shebang: works only because
 		       # /bin/sh is bash here, breaks anywhere sh is dash.
-		       if grep -qP '\[\[|(?<!\$)\(\(|\bRANDOM\b|EPOCHSECONDS|\$\{[A-Za-z_]+\^\^|(?<!\$)<\(' "$p"; then
+		       # `[[ ` needs its space: `[[:space:]]` and `\[[0-9]` are POSIX regex.
+		       if grep -qP '(?<!\\)\[\[\s|(?<!\$)\(\(|\bRANDOM\b|EPOCHSECONDS|\$\{[A-Za-z_]+\^\^|(?<!\$)<\(' "$p"; then
 		           warn "bashism under '$shebang': $f"
 		       fi ;;
 	esac
