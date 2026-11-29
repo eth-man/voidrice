@@ -7,26 +7,24 @@
 #   􀀺  scanning for devices
 #   􀀹  connected -- shows the device, and its battery when the device reports one
 #
-# The previous version only ever reported the adapter's own power state, so a
-# connected headset and an idle adapter looked exactly the same.
-#
 # Requires bluez and bluez-utils.
 
 . "$HOME/.local/bin/statusbar/sb-theme"
 
 bt() { bluetoothctl "$@" 2>/dev/null ;}
 
-# Names can contain spaces, so read them a line at a time rather than by word.
-connected_macs() { bt devices Connected | awk '/^Device /{print $2}' ;}
+# Addresses of connected devices. bluetoothctl wraps some lines in colour
+# codes even when writing to a pipe, which would hide those devices.
+esc="$(printf '\033')"
+connected() { bt devices Connected | sed "s/$esc\[[0-9;]*m//g" | awk '$1 == "Device" { print $2 }' ;}
 
-device_name() { bt info "$1" | sed -n 's/^\s*Name: //p' | head -1 ;}
-
-# Battery Percentage is reported by newer bluez as "0x50 (80)"; take the decimal.
-device_battery() { bt info "$1" | sed -n 's/.*Battery Percentage:.*(\([0-9]\+\)).*/\1/p' | head -1 ;}
-
-# Pick an icon suiting the device class, so a headset and a phone differ.
-device_icon() {
-	case "$(bt info "$1" | sed -n 's/^\s*Icon: //p' | head -1)" in
+# One `bluetoothctl info` per device, read by the three below.
+field() { printf '%s\n' "$1" | sed -n "s/^[[:space:]]*$2: //p" | head -1 ;}
+# Battery Percentage reads "0x50 (80)"; take the decimal.
+battery() { printf '%s\n' "$1" | sed -n 's/.*Battery Percentage:.*(\([0-9]*\)).*/\1/p' | head -1 ;}
+# An icon for the kind of device, so a headset and a phone differ.
+icon() {
+	case "$(field "$1" Icon)" in
 		*audio*|*headset*|*headphone*) echo "􀀵" ;;
 		phone)                         echo "􀀶" ;;
 		input-mouse)                   echo "􀀴" ;;
@@ -38,26 +36,27 @@ device_icon() {
 show="$(bt show)"
 
 case $BLOCK_BUTTON in
-	1) dmenu-bluetooth ;;
+	1) setsid -f dmenu-bluetooth >/dev/null 2>&1 ;;
 	2) case "$show" in
 	       *"Powered: yes"*) bt power off >/dev/null; notify-send "􀀸 Bluetooth" "Powered off" ;;
-	       *)                bt power on  >/dev/null; notify-send "􀀷 Bluetooth" "Powered on" ;;
+	       *)                rfkill unblock bluetooth
+	                         bt power on >/dev/null; notify-send "􀀷 Bluetooth" "Powered on" ;;
 	   esac
-	   sigbar 17 ;;
-	3) info=""
-	   for m in $(connected_macs); do
-	       b="$(device_battery "$m")"
-	       info="$info$(device_name "$m")${b:+  ${b}%}
+	   show="$(bt show)" ;;
+	3) list=""
+	   for m in $(connected); do
+	       info="$(bt info "$m")"; b="$(battery "$info")"
+	       list="$list$(field "$info" Name)${b:+  ${b}%}
 "
 	   done
-	   pgrep -x dunst >/dev/null && notify-send "􀀷 Bluetooth module" "${info:-Nothing connected}
+	   pgrep -x dunst >/dev/null && notify-send "􀀷 Bluetooth module" "${list:-Nothing connected}
 - 􀀸 off  􀀷 on  􀀺 scanning  􀀹 connected
-- Left click manages devices.
+- Left click connects, pairs and forgets devices.
 - Middle click toggles power." ;;
 esac
 
-# rfkill outranks everything: the adapter cannot be used while blocked, and
-# "powered off" would be a misleading way to describe that.
+# rfkill outranks everything: a blocked adapter can't be used, and "powered
+# off" would be a misleading way to say so.
 if rfkill list bluetooth 2>/dev/null | grep -q 'blocked: yes'; then
 	sb "$C_DIM" "􀀸"
 	exit 0
@@ -68,21 +67,17 @@ case "$show" in
 	*) sb "$C_DIM" "􀀸"; exit 0 ;;
 esac
 
-macs="$(connected_macs)"
-
+macs="$(connected)"
 if [ -n "$macs" ]; then
 	count=$(printf '%s\n' "$macs" | grep -c .)
-	first=$(printf '%s\n' "$macs" | head -1)
-	icon="$(device_icon "$first")"
-	batt="$(device_battery "$first")"
-
+	info="$(bt info "$(printf '%s\n' "$macs" | head -1)")"
+	batt="$(battery "$info")"
 	if [ "$count" -gt 1 ]; then
-		label="$icon $count"
+		label="$(icon "$info") $count"
 	else
-		label="$icon${batt:+ ${batt}%}"
+		label="$(icon "$info")${batt:+ ${batt}%}"
 	fi
-
-	# Warn when the connected device's own battery is getting low.
+	# The connected device's own battery running low is worth a look.
 	if [ -n "$batt" ] && [ "$batt" -le 20 ]; then
 		sb "$C_WARN" "$label"
 	else

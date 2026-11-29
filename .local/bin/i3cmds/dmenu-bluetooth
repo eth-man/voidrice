@@ -1,318 +1,75 @@
-#!/usr/bin/env bash
-#      _                                  _     _            _              _    _
-#   __| |_ __ ___   ___ _ __  _   _      | |__ | |_   _  ___| |_ ___   ___ | |_ | |__
-#  / _` | '_ ` _ \ / _ \ '_ \| | | |_____| '_ \| | | | |/ _ \ __/ _ \ / _ \| __|| '_ \
-# | (_| | | | | | |  __/ | | | |_| |_____| |_) | | |_| |  __/ || (_) | (_) | |_ | | | |
-#  \__,_|_| |_| |_|\___|_| |_|\__,_|     |_.__/|_|\__,_|\___|\__\___/ \___/ \__||_| |_|
+#!/usr/bin/env sh
+# Bluetooth in one dmenu menu. Every line says what picking it does:
 #
-# Author: Nick Clyde (clydedroid)
-# dmenu support by: Layerex
+#   disconnect NAME        a connected device
+#   connect NAME           a paired one
+#   pair NAME              a new one, found by "scan"; pairs, trusts, connects
+#   scan for new devices   looks for 10 seconds, then reopens the menu
+#   forget a device        unpairs one
+#   power off / power on
 #
-# A script that generates a dmenu menu that uses bluetoothctl to
-# connect to bluetooth devices and display status info.
-#
-# Inspired by networkmanager-dmenu (https://github.com/firecat53/networkmanager-dmenu)
-# Thanks to x70b1 (https://github.com/polybar/polybar-scripts/tree/master/polybar-scripts/system-bluetooth-bluetoothctl)
-#
-# Depends on:
-#   Arch repositories: dmenu, bluez-utils (contains bluetoothctl)
+# Devices are chosen by exact name and acted on by address, so one name
+# containing another can't pick the wrong device. Each action ends with a
+# notification and a refresh of the bar's bluetooth block (signal 17).
+# Requires bluez-utils.
 
-# Constants
-#divider="---------"
-divider="\n"
-goback="Back"
+bt() { bluetoothctl "$@" 2>/dev/null ;}
+note() { pgrep -x dunst >/dev/null && notify-send "Bluetooth" "$1" ;}
+menu() { dmenu -i -p "$1" ;}
 
-# Checks if bluetooth controller is powered on
-power_on() {
-    if bluetoothctl show | grep -F -q "Powered: yes"; then
-        return 0
-    else
-        return 1
-    fi
-}
+# bluetoothctl's device lists, without the colour codes it wraps some lines
+# in even when writing to a pipe; left in, they hide those devices.
+esc="$(printf '\033')"
+devices() { bt devices "$@" | sed "s/$esc\[[0-9;]*m//g" ;}
 
-# Toggles power state
-toggle_power() {
-    if power_on; then
-        bluetoothctl power off
-        show_menu
-    else
-        if rfkill list bluetooth | grep -F -q 'blocked: yes'; then
-            rfkill unblock bluetooth && sleep 3
-        fi
-        bluetoothctl power on
-        show_menu
-    fi
-}
+# Device names, one per line: all known ones, or only "Paired"/"Connected".
+names() { devices "$@" | sed -n 's/^Device [0-9A-F:]\{17\} //p' ;}
 
-# Checks if controller is scanning for new devices
-scan_on() {
-    if bluetoothctl show | grep -F -q "Discovering: yes"; then
-        echo "Scan: on"
-        return 0
-    else
-        echo "Scan: off"
-        return 1
-    fi
-}
+# The address of the device with exactly this name.
+mac() { devices | awk -v n="$1" '$1 == "Device" { m = $2; sub(/^Device [^ ]+ /, ""); if ($0 == n) { print m; exit } }' ;}
 
-# Toggles scanning state
-toggle_scan() {
-    if scan_on; then
-        kill "$(pgrep -F -f "bluetoothctl scan on")"
-        bluetoothctl scan off
-        show_menu
-    else
-        bluetoothctl scan on &
-        echo "Scanning..."
-        sleep 5
-        show_menu
-    fi
-}
+# Lines of $1 that are not lines of $2.
+minus() { printf '%s\n' "$1" | grep -vxF -e "$2" | sed '/^$/d' ;}
 
-# Checks if controller is able to pair to devices
-pairable_on() {
-    if bluetoothctl show | grep -F -q "Pairable: yes"; then
-        echo "Pairable: on"
-        return 0
-    else
-        echo "Pairable: off"
-        return 1
-    fi
-}
+if rfkill list bluetooth | grep -q 'blocked: yes' || ! bt show | grep -q 'Powered: yes'; then
+	[ "$(printf 'power on\n' | menu 'Bluetooth is off:')" = "power on" ] || exit 0
+	rfkill unblock bluetooth
+	bt power on >/dev/null && note "Powered on" || note "Could not power on."
+	sigbar 17
+	exec "$0"
+fi
 
-# Toggles pairable state
-toggle_pairable() {
-    if pairable_on; then
-        bluetoothctl pairable off
-        show_menu
-    else
-        bluetoothctl pairable on
-        show_menu
-    fi
-}
+connected="$(names Connected)"
+paired="$(names Paired)"
+choice="$( {
+	printf '%s\n' "$connected" | sed '/^$/d; s/^/disconnect /'
+	minus "$paired" "$connected" | sed 's/^/connect /'
+	minus "$(names)" "$paired" | sed 's/^/pair /'
+	printf 'scan for new devices\nforget a device\npower off\n'
+} | menu 'Bluetooth:')" || exit 0
 
-# Checks if controller is discoverable by other devices
-discoverable_on() {
-    if bluetoothctl show | grep -F -q "Discoverable: yes"; then
-        echo "Discoverable: on"
-        return 0
-    else
-        echo "Discoverable: off"
-        return 1
-    fi
-}
-
-# Toggles discoverable state
-toggle_discoverable() {
-    if discoverable_on; then
-        bluetoothctl discoverable off
-        show_menu
-    else
-        bluetoothctl discoverable on
-        show_menu
-    fi
-}
-
-# Checks if a device is connected
-device_connected() {
-    device_info=$(bluetoothctl info "$1")
-    if echo "$device_info" | grep -F -q "Connected: yes"; then
-        return 0
-    else
-        return 1
-    fi
-}
-
-# Toggles device connection
-toggle_connection() {
-    if device_connected "$1"; then
-        bluetoothctl disconnect "$1"
-        # device_menu "$device"
-    else
-        bluetoothctl connect "$1"
-        # device_menu "$device"
-    fi
-}
-
-# Checks if a device is paired
-device_paired() {
-    device_info=$(bluetoothctl info "$1")
-    if echo "$device_info" | grep -F -q "Paired: yes"; then
-        echo "Paired: yes"
-        return 0
-    else
-        echo "Paired: no"
-        return 1
-    fi
-}
-
-# Toggles device paired state
-toggle_paired() {
-    if device_paired "$1"; then
-        bluetoothctl remove "$1"
-        device_menu "$device"
-    else
-        bluetoothctl pair "$1"
-        device_menu "$device"
-    fi
-}
-
-# Checks if a device is trusted
-device_trusted() {
-    device_info=$(bluetoothctl info "$1")
-    if echo "$device_info" | grep -F -q "Trusted: yes"; then
-        echo "Trusted: yes"
-        return 0
-    else
-        echo "Trusted: no"
-        return 1
-    fi
-}
-
-# Toggles device connection
-toggle_trust() {
-    if device_trusted "$1"; then
-        bluetoothctl untrust "$1"
-        device_menu "$device"
-    else
-        bluetoothctl trust "$1"
-        device_menu "$device"
-    fi
-}
-
-# Prints a short string with the current bluetooth status
-# Useful for status bars like polybar, etc.
-print_status() {
-    if power_on; then
-        printf ''
-
-        mapfile -t paired_devices < <(bluetoothctl paired-devices | grep -F Device | cut -d ' ' -f 2)
-        counter=0
-
-        for device in "${paired_devices[@]}"; do
-            if device_connected "$device"; then
-                device_alias="$(bluetoothctl info "$device" | grep -F "Alias" | cut -d ' ' -f 2-)"
-
-                if [ $counter -gt 0 ]; then
-                    printf ", %s" "$device_alias"
-                else
-                    printf " %s" "$device_alias"
-                fi
-
-                ((counter++))
-            fi
-        done
-        printf "\n"
-    else
-        echo ""
-    fi
-}
-
-# A submenu for a specific device that allows connecting, pairing, and trusting
-device_menu() {
-    device=$1
-
-    # Get device name and mac address
-    device_name="$(echo "$device" | cut -d ' ' -f 3-)"
-    mac="$(echo "$device" | cut -d ' ' -f 2)"
-
-    # Build options
-    if device_connected "$mac"; then
-        connected="Connected: yes"
-    else
-        connected="Connected: no"
-    fi
-    paired=$(device_paired "$mac")
-    trusted=$(device_trusted "$mac")
-    options="$connected\n$paired\n$trusted\n$divider\n$goback\nExit"
-
-    # Open dmenu menu, read chosen option
-    chosen="$(echo -e "$options" | run_dmenu "$device_name")"
-
-    # Match chosen option to command
-    case $chosen in
-        "" | "$divider")
-            echo "No option chosen."
-            ;;
-        "$connected")
-            toggle_connection "$mac"
-            ;;
-        "$paired")
-            toggle_paired "$mac"
-            ;;
-        "$trusted")
-            toggle_trust "$mac"
-            ;;
-        "$goback")
-            show_menu
-            ;;
-    esac
-}
-
-# Opens a dmenu menu with current bluetooth status and options to connect
-show_menu() {
-    # Get menu options
-    if power_on; then
-        power="Power: on"
-
-        # Human-readable names of devices, one per line
-        # If scan is off, will only list paired devices
-        devices=$(bluetoothctl devices | grep -F Device | cut -d ' ' -f 3-)
-
-        # Get controller flags
-        scan=$(scan_on)
-        pairable=$(pairable_on)
-        discoverable=$(discoverable_on)
-
-        # Options passed to dmenu
-        options="$devices\n$divider\n$power\n$scan\n$pairable\n$discoverable\nExit"
-    else
-        power="Power: off"
-        options="$power\nExit"
-    fi
-
-    # Open dmenu menu, read chosen option
-    chosen="$(echo -e "$options" | run_dmenu "Bluetooth")"
-
-    # Match chosen option to command
-    case $chosen in
-        "" | "$divider")
-            echo "No option chosen."
-            ;;
-        "$power")
-            toggle_power
-            ;;
-        "$scan")
-            toggle_scan
-            ;;
-        "$discoverable")
-            toggle_discoverable
-            ;;
-        "$pairable")
-            toggle_pairable
-            ;;
-        *)
-            device=$(bluetoothctl devices | grep -F "$chosen")
-            # Open a submenu if a device is selected
-            if [[ $device ]]; then device_menu "$device"; fi
-            ;;
-    esac
-}
-
-original_args=("$@")
-
-# dmenu command to pipe into. Extra arguments to dmenu-bluetooth are passed through to dmenu. This
-# allows the user to set fonts, sizes, colours, etc.
-run_dmenu() {
-    dmenu "${original_args[@]}" -i -p "$1"
-}
-
-case "$1" in
-    --status)
-        print_status
-        ;;
-    *)
-        show_menu
-        ;;
+case "$choice" in
+	"scan for new devices")
+		note "Scanning for 10 seconds..."
+		bt --timeout 10 scan on >/dev/null
+		exec "$0" ;;
+	"forget a device")
+		name="$(printf '%s\n' "$paired" | sed '/^$/d' | menu 'Forget:')" || exit 0
+		bt remove "$(mac "$name")" >/dev/null && note "Forgot $name." || note "Could not forget $name." ;;
+	"power off")
+		bt power off >/dev/null && note "Powered off" ;;
+	"disconnect "*)
+		name="${choice#disconnect }"
+		bt disconnect "$(mac "$name")" >/dev/null && note "Disconnected $name." ;;
+	"connect "*|"pair "*)
+		name="${choice#* }"; m="$(mac "$name")"
+		if [ "${choice%% *}" = pair ]; then
+			note "Pairing with $name..."
+			bt --agent NoInputNoOutput --timeout 20 pair "$m" >/dev/null
+			bt trust "$m" >/dev/null
+		fi
+		bt --timeout 15 connect "$m" >/dev/null
+		bt info "$m" | grep -q 'Connected: yes' && note "Connected to $name." || note "Could not connect to $name." ;;
+	*) exit 0 ;;
 esac
+sigbar 17

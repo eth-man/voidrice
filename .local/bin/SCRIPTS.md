@@ -45,7 +45,7 @@ is refreshed on demand by `sigbar N`.
 - `popupgrade` -- Spawns a `yay` upgrade, then refreshes `pacpackages`.
 - `gitcheck` -- **(fork)** State of this dotfiles repository: a tick when clean and level with origin, a down arrow and count when updates are waiting to pull, an up arrow when commits are unpushed, a warning sign when there are uncommitted changes. Fetches at most once every 15 minutes and runs with `GIT_TERMINAL_PROMPT=0` so it can never block the bar on a credential prompt. Signal 14.
 - `sb-theme` -- **(fork)** Not a module: sources the desktop's palette, `~/.config/theme/palette` (`C_NORM`, `C_DIM`, `C_OK`, `C_INFO`, `C_WARN`, `C_ALERT`, `C_ACCENT`, ...), and adds an `sb()` helper, so every module colours by name and the whole bar is recoloured from one file.
-- `sb-bluetooth` -- **(fork)** Bluetooth state. Distinguishes off, blocked by rfkill, scanning, and connected; when a device is connected it shows an icon matching the device class (headset, phone, mouse, keyboard) plus that device's own battery when it reports one, turning amber below 20%. Left click opens the device menu, middle click toggles adapter power. Signal 17.
+- `sb-bluetooth` -- **(fork)** Bluetooth state. Distinguishes off, blocked by rfkill, scanning, and connected; when a device is connected it shows an icon matching the device class (headset, phone, mouse, keyboard) plus that device's own battery when it reports one, marked below 20%. Left click opens `dmenu-bluetooth`, middle click toggles adapter power (clearing an rfkill block first). Signal 17.
 - `sb-price` -- **(fork)** Cryptocurrency ticker. Signal 29.
 - `screen-timeout` -- **(fork)** Toggles and displays the DPMS screen timeout.
 - `spotifyControls`, `spotifyPlay` -- **(fork)** Spotify transport controls and now-playing. Signal 19.
@@ -112,7 +112,7 @@ Bound to keys in `~/.config/i3/config`; mostly dmenu interfaces.
 - `camtoggle` -- Starts or kills the webcam preview.
 - `ddspawn` -- Creates, shows and hides the dropdown terminal (`$mod+u`) and calculator (`$mod+a`).
 - `displayselect` -- Choose which displays to use. `$mod+F3`.
-- `dmenu-bluetooth` -- **(fork)** Bluetooth device picker. *Untracked by git.*
+- `dmenu-bluetooth` -- **(fork)** Bluetooth in one dmenu menu, each line saying what picking it does: `disconnect` a connected device, `connect` a paired one, `pair` one found by a scan (pairs, trusts and connects), `scan for new devices` (10 seconds, then the menu reopens), `forget a device`, and power. Devices are matched by exact name and acted on by address. Ends every action with a notification and `sigbar 17`.
 - `dmenu-markdown` -- **(fork)** Opens any markdown file under `~/Documents` in the editor.
 - `dmenu-screenlayout` -- **(fork)** Applies a saved `~/.screenlayout` profile. `$mod+Shift+F3`.
 - `dmenumount` / `dmenuumount` -- The original mount helpers. Superseded by `mounter`/`unmounter` but kept and still callable by name.
