@@ -11,13 +11,14 @@ _vr_offer() { COMPREPLY=($(compgen -W "$1" -- "${COMP_WORDS[COMP_CWORD]}")) ;}
 _vr_retheme() {
 	[ -n "$ZSH_VERSION" ] && setopt localoptions ksharrays
 	local cur="${COMP_WORDS[COMP_CWORD]}" prev="${COMP_WORDS[COMP_CWORD-1]}"
-	if [ "$prev" = "-d" ]; then
-		COMPREPLY=($(compgen -d -- "$cur"))
-		return
-	fi
+	local names="$(ls "${XDG_CONFIG_HOME:-$HOME/.config}/theme" | grep -vx -e palette -e terminal)"
+	case "$prev" in
+		-d) COMPREPLY=($(compgen -d -- "$cur")); return ;;
+		-t) _vr_offer "$names same off"; return ;;
+	esac
 	case "$cur" in
-		-*) _vr_offer "-c -d -l -m" ;;
-		*) _vr_offer "$(ls "${XDG_CONFIG_HOME:-$HOME/.config}/theme" | grep -vx palette)" ;;
+		-*) _vr_offer "-c -d -l -m -t" ;;
+		*) _vr_offer "$names" ;;
 	esac
 }
 complete -F _vr_retheme retheme theme

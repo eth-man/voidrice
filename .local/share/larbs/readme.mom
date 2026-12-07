@@ -123,6 +123,10 @@ Switching is one command:
 \f(CWretheme -m\fP \(en pick one from dmenu
 .ITEM
 \f(CWretheme -l\fP \(en list them
+.ITEM
+\f(CWretheme -t gruvbox\fP \(en the terminal in a theme of its own, which it keeps when the desktop switches
+.ITEM
+\f(CWretheme -t off\fP \(en leave the terminal out, in st's own colours; \f(CWretheme -t same\fP has it follow the desktop again
 .LIST OFF
 Themes are plain files in \f(CW~/.config/theme/\fP.
 To make your own, copy one, change the colours and run \f(CWretheme\fP with its name.

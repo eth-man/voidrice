@@ -94,7 +94,8 @@ Every `statusbar/` script follows the same shape, and new modules should too:
    `statusbar/sb-theme` by meaning (`$C_OK`, `$C_WARN`, `$C_ALERT`, `$C_DIM`, ...), never as hex. The
    values live in `.config/theme/palette`, a link to the theme in use (`nord`, `gruvbox`, ...), which
    sb-theme sources and which themes the rest of the desktop too (i3 borders and bar, st, dmenu,
-   dunst, GTK, zathura) through `retheme`; `retheme NAME` switches theme. A new colour name must be
+   dunst, GTK, zathura) through `retheme`; `retheme NAME` switches theme (`retheme -t NAME|off|same` the terminal's alone, an untracked
+   `terminal` link beside `palette`). A new colour name must be
    added to every theme file. The
    palette is deliberately calm: only `C_ALERT` (red), `C_DIM` (grey) and `C_FAINT` (the unlit part of
    an icon) differ from the text colour, so a red block is always the one that needs you. Retheming
