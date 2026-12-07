@@ -1,0 +1,39 @@
+# dracula: Dracula, bright text and candy colours on purple-grey, carried
+# to the whole desktop. See `nord` for how themes work.
+#
+# As calm as nord: only C_ALERT, C_DIM and C_FAINT differ from the text
+# colour, so the one red thing on screen is the one that matters.
+
+# Text
+C_NORM="#f8f8f2"    # normal / idle: the text colour
+C_BRIGHT="#ffffff"  # text on a highlighted tile
+C_DIM="#8b95c9"     # disabled, absent, powered off
+C_FAINT="#44475a"   # drawn but not lit, e.g. the wifi arcs the signal
+                    # misses. A colour, not alpha: on a transparent bar the
+                    # compositor shows alpha text far brighter than meant.
+C_GHOST="#21222c"   # fainter still: the unlit segments of the clock's
+                    # seven-segment digits, there only if you look
+C_ALERT="#ff5555"   # urgent
+
+# Semantic names the modules use. They share the text colour; a livelier
+# theme gives them their own values, e.g. dracula's own
+# C_OK="#50fa7b" C_INFO="#8be9fd" C_WARN="#f1fa8c" C_ACCENT="#ff79c6".
+C_OK="$C_NORM"      # healthy, connected, up to date
+C_INFO="$C_NORM"    # informational, action available
+C_WARN="$C_NORM"    # attention, but not urgent
+C_ACCENT="$C_NORM"  # media / accent
+
+# Surfaces, darkest first
+C_STRIP="#191a21"   # the bar, drawn at BAR_ALPHA over the wallpaper
+BAR_ALPHA="d9"
+C_PANEL="#282a36"   # solid backgrounds: terminal, dmenu, notifications
+C_TILE="#44475a"    # a raised tile: the focused workspace, a notification's
+                    # frame, the borders of windows without focus
+C_EDGE="#6272a4"    # the border of the focused window
+
+# The terminal's text and sixteen colours: Dracula's own, with its grey
+# (8, for comments and hints) lifted from #6272a4, as in C_DIM, which is
+# hard to read on C_PANEL. 0-7 normal, 8-15 bright.
+TERM_FG="$C_NORM"
+TERM_COLORS="#21222c #ff5555 #50fa7b #f1fa8c #bd93f9 #ff79c6 #8be9fd #f8f8f2
+#8b95c9 #ff6e6e #69ff94 #ffffa5 #d6acff #ff92df #a4ffff #ffffff"

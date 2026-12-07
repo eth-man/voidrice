@@ -118,7 +118,9 @@ Switching is one command:
 .ITEM
 \f(CWretheme gruvbox\fP \(en warm retro brown, the old st colours
 .ITEM
-\f(CWretheme nord\fP \(en calm blue-grey
+\f(CWretheme nord\fP \(en calm blue-grey, the default
+.ITEM
+\f(CWcatppuccin\fP, \f(CWdracula\fP, \f(CWtokyonight\fP, \f(CWeverforest\fP and \f(CWrosepine\fP \(en the popular ones, made as calm as nord
 .ITEM
 \f(CWretheme -m\fP \(en pick one from dmenu
 .ITEM

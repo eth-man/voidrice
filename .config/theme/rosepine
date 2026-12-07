@@ -1,0 +1,38 @@
+# rosepine: Rosé Pine, muted rose and pine on dusky violet, carried to
+# the whole desktop. See `nord` for how themes work.
+#
+# As calm as nord: only C_ALERT, C_DIM and C_FAINT differ from the text
+# colour, so the one red thing on screen is the one that matters.
+
+# Text
+C_NORM="#e0def4"    # normal / idle: the text colour
+C_BRIGHT="#f2f0ff"  # text on a highlighted tile
+C_DIM="#908caa"     # disabled, absent, powered off
+C_FAINT="#403d52"   # drawn but not lit, e.g. the wifi arcs the signal
+                    # misses. A colour, not alpha: on a transparent bar the
+                    # compositor shows alpha text far brighter than meant.
+C_GHOST="#21202e"   # fainter still: the unlit segments of the clock's
+                    # seven-segment digits, there only if you look
+C_ALERT="#eb6f92"   # urgent
+
+# Semantic names the modules use. They share the text colour; a livelier
+# theme gives them their own values, e.g. rosepine's own
+# C_OK="#9ccfd8" C_INFO="#c4a7e7" C_WARN="#f6c177" C_ACCENT="#ebbcba".
+C_OK="$C_NORM"      # healthy, connected, up to date
+C_INFO="$C_NORM"    # informational, action available
+C_WARN="$C_NORM"    # attention, but not urgent
+C_ACCENT="$C_NORM"  # media / accent
+
+# Surfaces, darkest first
+C_STRIP="#12101a"   # the bar, drawn at BAR_ALPHA over the wallpaper
+BAR_ALPHA="d9"
+C_PANEL="#191724"   # solid backgrounds: terminal, dmenu, notifications
+C_TILE="#26233a"    # a raised tile: the focused workspace, a notification's
+                    # frame, the borders of windows without focus
+C_EDGE="#524f67"    # the border of the focused window
+
+# The terminal's text and sixteen colours: Rosé Pine's own.
+# 0-7 normal, 8-15 bright.
+TERM_FG="$C_NORM"
+TERM_COLORS="#26233a #eb6f92 #31748f #f6c177 #9ccfd8 #c4a7e7 #ebbcba #e0def4
+#6e6a86 #eb6f92 #31748f #f6c177 #9ccfd8 #c4a7e7 #ebbcba #e0def4"

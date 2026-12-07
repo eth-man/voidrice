@@ -1,0 +1,38 @@
+# everforest: Everforest dark, warm cream on mossy green-grey, easy on
+# the eyes, carried to the whole desktop. See `nord` for how themes work.
+#
+# As calm as nord: only C_ALERT, C_DIM and C_FAINT differ from the text
+# colour, so the one red thing on screen is the one that matters.
+
+# Text
+C_NORM="#d3c6aa"    # normal / idle: the text colour
+C_BRIGHT="#e6e2cc"  # text on a highlighted tile
+C_DIM="#9da9a0"     # disabled, absent, powered off
+C_FAINT="#475258"   # drawn but not lit, e.g. the wifi arcs the signal
+                    # misses. A colour, not alpha: on a transparent bar the
+                    # compositor shows alpha text far brighter than meant.
+C_GHOST="#343f44"   # fainter still: the unlit segments of the clock's
+                    # seven-segment digits, there only if you look
+C_ALERT="#e67e80"   # urgent
+
+# Semantic names the modules use. They share the text colour; a livelier
+# theme gives them their own values, e.g. everforest's own
+# C_OK="#a7c080" C_INFO="#7fbbb3" C_WARN="#dbbc7f" C_ACCENT="#d699b6".
+C_OK="$C_NORM"      # healthy, connected, up to date
+C_INFO="$C_NORM"    # informational, action available
+C_WARN="$C_NORM"    # attention, but not urgent
+C_ACCENT="$C_NORM"  # media / accent
+
+# Surfaces, darkest first
+C_STRIP="#232a2e"   # the bar, drawn at BAR_ALPHA over the wallpaper
+BAR_ALPHA="d9"
+C_PANEL="#2d353b"   # solid backgrounds: terminal, dmenu, notifications
+C_TILE="#3d484d"    # a raised tile: the focused workspace, a notification's
+                    # frame, the borders of windows without focus
+C_EDGE="#56635f"    # the border of the focused window
+
+# The terminal's text and sixteen colours: Everforest dark's own.
+# 0-7 normal, 8-15 bright.
+TERM_FG="$C_NORM"
+TERM_COLORS="#475258 #e67e80 #a7c080 #dbbc7f #7fbbb3 #d699b6 #83c092 #d3c6aa
+#859289 #e67e80 #a7c080 #dbbc7f #7fbbb3 #d699b6 #83c092 #d3c6aa"

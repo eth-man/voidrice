@@ -59,7 +59,8 @@ does everything else: window borders, the terminal, dmenu, notifications.
 It's a calm one. Normal is white, off is grey, and red means you should
 probably look. Change a colour, run `retheme`, and the whole desktop follows.
 Bored of blue-grey? `theme gruvbox` takes everything back to warm retro
-brown, and `theme nord` brings it back. Like the old terminal colours but
+brown, and `theme nord` brings it back. There are catppuccin, dracula,
+tokyonight, everforest and rosepine too; `theme -m` picks one from dmenu. Like the old terminal colours but
 not the rest? `theme -t gruvbox` gives the terminal its own theme, and
 `theme -t off` leaves it out entirely. Beyond upstream's modules:
 

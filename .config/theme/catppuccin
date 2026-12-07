@@ -1,0 +1,38 @@
+# catppuccin: Catppuccin's Mocha flavour, soft pastels on deep blue-grey,
+# carried to the whole desktop. See `nord` for how themes work.
+#
+# As calm as nord: only C_ALERT, C_DIM and C_FAINT differ from the text
+# colour, so the one red thing on screen is the one that matters.
+
+# Text
+C_NORM="#cdd6f4"    # normal / idle: the text colour
+C_BRIGHT="#f5e0dc"  # text on a highlighted tile
+C_DIM="#9399b2"     # disabled, absent, powered off
+C_FAINT="#45475a"   # drawn but not lit, e.g. the wifi arcs the signal
+                    # misses. A colour, not alpha: on a transparent bar the
+                    # compositor shows alpha text far brighter than meant.
+C_GHOST="#1e1e2e"   # fainter still: the unlit segments of the clock's
+                    # seven-segment digits, there only if you look
+C_ALERT="#f38ba8"   # urgent
+
+# Semantic names the modules use. They share the text colour; a livelier
+# theme gives them their own values, e.g. catppuccin's own
+# C_OK="#a6e3a1" C_INFO="#89b4fa" C_WARN="#f9e2af" C_ACCENT="#f5c2e7".
+C_OK="$C_NORM"      # healthy, connected, up to date
+C_INFO="$C_NORM"    # informational, action available
+C_WARN="$C_NORM"    # attention, but not urgent
+C_ACCENT="$C_NORM"  # media / accent
+
+# Surfaces, darkest first
+C_STRIP="#11111b"   # the bar, drawn at BAR_ALPHA over the wallpaper
+BAR_ALPHA="d9"
+C_PANEL="#1e1e2e"   # solid backgrounds: terminal, dmenu, notifications
+C_TILE="#313244"    # a raised tile: the focused workspace, a notification's
+                    # frame, the borders of windows without focus
+C_EDGE="#585b70"    # the border of the focused window
+
+# The terminal's text and sixteen colours: Catppuccin Mocha's own.
+# 0-7 normal, 8-15 bright.
+TERM_FG="$C_NORM"
+TERM_COLORS="#45475a #f38ba8 #a6e3a1 #f9e2af #89b4fa #f5c2e7 #94e2d5 #bac2de
+#585b70 #f38ba8 #a6e3a1 #f9e2af #89b4fa #f5c2e7 #94e2d5 #a6adc8"
