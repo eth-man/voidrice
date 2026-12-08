@@ -162,7 +162,7 @@ or you will reload the old file and conclude, wrongly, that your change did noth
 | a new font (e.g. suckless icons) | restart what draws with it: `i3-msg restart` for the bar, dunst as above. Long-running programs load the font list once and show a missing-glyph box until then |
 | `.config/x11/xprofile` | requires restarting X |
 | `.config/bmdirs` / `.config/bmfiles` | `shortcuts` (nvim runs it automatically on write) |
-| a theme in `.config/theme/` | `retheme` (nvim runs it on write): rewrites the generated colour files, reloads xrdb, i3, dunst and the bar. Open terminals keep their colours until reopened |
+| a theme in `.config/theme/` | `retheme` (nvim runs it on write): rewrites the generated colour files, reloads xrdb, i3, dunst, the bar and open st terminals (SIGUSR1, only to an st built to catch it) |
 
 Test a statusbar module the way i3blocks calls it — as a bare command with the button variable set:
 `BLOCK_BUTTON= internet` for the render path, `BLOCK_BUTTON=3 internet` for the click path.

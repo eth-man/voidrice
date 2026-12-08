@@ -247,9 +247,14 @@ zathuracolors > "$zfile"
 # Writing into another tree, such as the repo, changes nothing live.
 [ "$root" = "$HOME" ] || exit 0
 
-# Reload what reads them, each only if it is running. st and dmenu read X
-# resources when they start, so open terminals keep their old colours.
+# Reload what reads them, each only if it is running. st rereads X
+# resources on SIGUSR1, but only an st built to catch it may get it
+# (SigCgt bit 10): to an older one it is fatal.
 [ -n "$DISPLAY" ] && xrdb "$root/.config/x11/xresources"
+for pid in $(pgrep -x st); do
+	caught=$(sed -n 's/^SigCgt:[[:space:]]*//p' "/proc/$pid/status" 2>/dev/null)
+	[ -n "$caught" ] && [ $((0x$caught & 0x200)) -ne 0 ] && kill -USR1 "$pid"
+done
 pgrep -x i3 >/dev/null && i3-msg -q reload
 if pgrep -x dunst >/dev/null; then
 	pkill -x dunst
@@ -266,7 +271,7 @@ if command -v gsettings >/dev/null; then
 fi
 
 if pgrep -x dunst >/dev/null; then
-	[ -n "$theme" ] && notify-send "Theme: $theme" "The bar, windows, notifications and menus have switched; open a new terminal to see its colours."
-	[ $termset -eq 1 ] && notify-send "Terminal theme: $term" "Open a new terminal to see it."
+	[ -n "$theme" ] && notify-send "Theme: $theme" "The bar, windows, terminals, notifications and menus have switched."
+	[ $termset -eq 1 ] && notify-send "Terminal theme: $term"
 fi
 exit 0

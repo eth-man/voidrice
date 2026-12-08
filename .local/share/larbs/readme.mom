@@ -133,7 +133,7 @@ Switching is one command:
 Themes are plain files in \f(CW~/.config/theme/\fP.
 To make your own, copy one, change the colours and run \f(CWretheme\fP with its name.
 Saving a theme in vim applies it straight away.
-Terminals that are already open keep their colours until you open a new one.
+Terminals that are already open change colour too.
 .HEADING 2 "Learning more"
 .PP
 \f(CWgetkeys\fP shows the key bindings of a program you name.
