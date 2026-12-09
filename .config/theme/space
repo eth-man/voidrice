@@ -1,0 +1,40 @@
+# space: Spaceduck, pale starlight on the blue-black of deep space, with
+# violet and teal for nebulae, carried to the whole desktop. See `nord`
+# for how themes work.
+#
+# As calm as nord: only C_ALERT, C_DIM and C_FAINT differ from the text
+# colour, so the one red thing on screen is the one that matters.
+
+# Text
+C_NORM="#ecf0c1"    # normal / idle: the text colour
+C_BRIGHT="#f0f1ce"  # text on a highlighted tile
+C_DIM="#8a90b8"     # disabled, absent, powered off
+C_FAINT="#30365f"   # drawn but not lit, e.g. the wifi arcs the signal
+                    # misses. A colour, not alpha: on a transparent bar the
+                    # compositor shows alpha text far brighter than meant.
+C_GHOST="#16172d"   # fainter still: the unlit segments of the clock's
+                    # seven-segment digits, there only if you look
+C_ALERT="#e33400"   # urgent
+
+# Semantic names the modules use. They share the text colour; a livelier
+# theme gives them their own values, e.g. space's own
+# C_OK="#5ccc96" C_INFO="#00a3cc" C_WARN="#f2ce00" C_ACCENT="#b3a1e6".
+C_OK="$C_NORM"      # healthy, connected, up to date
+C_INFO="$C_NORM"    # informational, action available
+C_WARN="$C_NORM"    # attention, but not urgent
+C_ACCENT="$C_NORM"  # media / accent
+
+# Surfaces, darkest first
+C_STRIP="#000000"   # the bar, drawn at BAR_ALPHA over the wallpaper
+BAR_ALPHA="d9"
+C_PANEL="#0f111b"   # solid backgrounds: terminal, dmenu, notifications
+C_TILE="#1b1c36"    # a raised tile: the focused workspace, a notification's
+                    # frame, the borders of windows without focus
+C_EDGE="#30365f"    # the border of the focused window
+
+# The terminal's text and sixteen colours: Spaceduck's, with its grey
+# (7 and 8, for comments and hints) lifted from #686f9a, as in C_DIM, so
+# it can be read on C_PANEL. 0-7 normal, 8-15 bright.
+TERM_FG="$C_NORM"
+TERM_COLORS="#000000 #e33400 #5ccc96 #f2ce00 #00a3cc #ce6f8f #7a5ccc #8a90b8
+#8a90b8 #e33400 #5ccc96 #f2ce00 #00a3cc #ce6f8f #7a5ccc #f0f1ce"
