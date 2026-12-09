@@ -113,25 +113,27 @@ fallback.
 .PP
 \fBfork:\fP the whole desktop takes its colours from one theme: the bar, window
 borders, the terminal, dmenu, notifications, GTK programs and zathura.
-Switching is one command:
+Switching is one command, \f(CWtheme\fP (short for \f(CWretheme\fP; both work):
 .LI
 .ITEM
-\f(CWretheme gruvbox\fP \(en warm retro brown, the old st colours
+\f(CWtheme gruvbox\fP \(en warm retro brown, the old st colours
 .ITEM
-\f(CWretheme nord\fP \(en calm blue-grey, the default
+\f(CWtheme nord\fP \(en calm blue-grey, the default
 .ITEM
 \f(CWcatppuccin\fP, \f(CWdracula\fP, \f(CWtokyonight\fP, \f(CWeverforest\fP and \f(CWrosepine\fP \(en the popular ones, made as calm as nord
 .ITEM
-\f(CWretheme -m\fP \(en pick one from dmenu
+\f(CWtheme -m\fP \(en pick one from dmenu
 .ITEM
-\f(CWretheme -l\fP \(en list them
+\f(CWtheme -l\fP \(en list them
 .ITEM
-\f(CWretheme -t gruvbox\fP \(en the terminal in a theme of its own, which it keeps when the desktop switches
+\f(CWtheme -t gruvbox\fP \(en the terminal in a theme of its own, which it keeps when the desktop switches
 .ITEM
-\f(CWretheme -t off\fP \(en leave the terminal out, in st's own colours; \f(CWretheme -t same\fP has it follow the desktop again
+\f(CWtheme -t off\fP \(en leave the terminal out, in st's own colours; \f(CWtheme -t same\fP has it follow the desktop again
 .LIST OFF
+To keep the terminal you have while trying themes on the rest, pin it first:
+\f(CWtheme -t nord\fP, then switch the desktop as often as you like.
 Themes are plain files in \f(CW~/.config/theme/\fP.
-To make your own, copy one, change the colours and run \f(CWretheme\fP with its name.
+To make your own, copy one, change the colours and run \f(CWtheme\fP with its name.
 Saving a theme in vim applies it straight away.
 Terminals that are already open change colour too.
 .HEADING 2 "Learning more"
@@ -305,6 +307,9 @@ so nothing is ever overwritten.
 \f(CWMod+Insert\fP \(en show what is on the clipboard
 .ITEM
 \f(CWMod+c\fP \(en \fBfork:\fP the clipboard plumber (below)
+.ITEM
+The touchpad keys on the keyboard turn the touchpad off and on; a TrackPoint
+keeps working.
 .LIST OFF
 .HEADING 1 "What This Fork Adds"
 .HEADING 2 "Networking and sysadmin"
@@ -344,6 +349,9 @@ Invisible until something fails; click to see what.
 .ITEM
 \fBBluetooth\fP \(en off, blocked, scanning or connected, with the device's icon
 and battery when it reports one.
+Left click for a menu that says what each line does: \f(CWconnect\fP or
+\f(CWdisconnect\fP a device, \f(CWpair\fP a new one, scan, forget one, power off.
+Middle click turns bluetooth off and on.
 .ITEM
 \fBUpgrades\fP \(en how many packages can be upgraded; click to upgrade.
 .ITEM
@@ -354,6 +362,13 @@ and battery when it reports one.
 \fBRepo\fP \(en whether these dotfiles have changes to pull, push or commit
 (optional, off on some machines).
 .LIST OFF
+.HEADING 2 "Tab completion"
+.PP
+Tab completes the arguments of this fork's own tools, in bash and zsh alike:
+theme names after \f(CWtheme\fP, the verbs of \f(CWdotsync\fP, the bar's signals after
+\f(CWsigbar\fP, the programs \f(CWgetkeys\fP knows, \f(CWon\fP and \f(CWoff\fP after
+\f(CWtoggletouchpad\fP.
+They live in \f(CW~/.config/completionrc\fP; a new tool gets a few lines there.
 .HEADING 1 "Bookmarks"
 .PP
 \f(CW~/.config/bmdirs\fP and \f(CW~/.config/bmfiles\fP list directories and files you
