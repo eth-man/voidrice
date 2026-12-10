@@ -125,7 +125,11 @@ Switching is one command, \f(CWtheme\fP (short for \f(CWretheme\fP; both work):
 \f(CWtheme -m\fP \(en pick one from dmenu
 .ITEM
 \f(CWtheme -w space\fP \(en the theme and its own wallpaper too; without \f(CW-w\fP your wallpaper stays.
-A theme's wallpaper is \f(CW~/.config/theme/wallpapers/\fP\fIname\fP\f(CW.jpg\fP; space comes with a nebula
+A theme's wallpaper is \f(CW~/.config/theme/wallpapers/\fP\fIname\fP\f(CW.jpg\fP.
+Every theme comes with one, drawn in its own colours: an aurora for nord, a striped
+sunset for gruvbox, a castle under the moon for dracula, a city at night for tokyonight,
+a misty forest for everforest, a lake at dusk for rosepine, pastel hills for catppuccin
+and a nebula for space.
 .ITEM
 \f(CWtheme -l\fP \(en list them
 .ITEM
