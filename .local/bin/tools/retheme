@@ -19,6 +19,9 @@
 #                      `-t off` leaves st its own colours. With a NAME as
 #                      well, `retheme -t gruvbox nord`, it sets both
 #   retheme -m         pick a theme from dmenu
+#   retheme -w NAME    switch theme and wallpaper too, to the theme's own in
+#                      ~/.config/theme/wallpapers/ (space.jpg, ...); without
+#                      -w the wallpaper is left alone
 #   retheme -l         list the themes, the one in use marked with *,
 #                      and the terminal's
 #   retheme -d DIR     work under DIR instead of $HOME, e.g. the repo; no reload
@@ -29,14 +32,15 @@
 # ~/.config/theme/terminal, a link like palette; with no link it follows the
 # desktop, and a link to "off" leaves the terminal out.
 
-check=0; menu=0; list=0; root="$HOME"; termset=0
-while getopts cd:lmt: o; do
+check=0; menu=0; list=0; root="$HOME"; termset=0; wall=0
+while getopts cd:lmt:w o; do
 	case $o in
 		c) check=1 ;;
 		d) root="$OPTARG" ;;
 		l) list=1 ;;
 		m) menu=1 ;;
 		t) termset=1; term="$OPTARG" ;;
+		w) wall=1 ;;
 		*) sed -n '/^#   retheme /s/^# *//p' "$0" >&2; exit 2 ;;
 	esac
 done
@@ -49,6 +53,7 @@ current=$(readlink "$palette")
 
 names() {
 	for f in "$themes"/*; do
+		[ -f "$f" ] || continue
 		case "${f##*/}" in palette|terminal) ;; *) echo "${f##*/}" ;; esac
 	done
 }
@@ -261,6 +266,17 @@ if pgrep -x dunst >/dev/null; then
 	setsid -f dunst >/dev/null 2>&1
 fi
 sigbar
+
+if [ $wall -eq 1 ]; then
+	name=$(readlink "$palette")
+	for f in "$themes/wallpapers/$name".*; do
+		[ -f "$f" ] && setbg "$f" && break
+	done
+	if [ ! -f "$f" ]; then
+		echo "retheme: $name has no wallpaper in $themes/wallpapers" >&2
+		pgrep -x dunst >/dev/null && notify-send "No wallpaper for $name" "Put one in ~/.config/theme/wallpapers/$name.jpg"
+	fi
+fi
 
 # GTK and zathura read their colours as each program starts. Programs that
 # ask the desktop whether it is dark (libadwaita apps, Chrome) read
