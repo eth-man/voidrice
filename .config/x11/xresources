@@ -1,8 +1,8 @@
 !! Transparency (0-1):
-*.alpha: 0.92
+*.alpha: 0.82
 
 !! How much more transparent an UNFOCUSED terminal is: st computes
-!! alphaUnfocus = alpha - alphaOffset, so 0.92 - 0.15 = 0.77 when unfocused.
+!! alphaUnfocus = alpha - alphaOffset, so 0.82 - 0.15 = 0.67 when unfocused.
 !! Set to 0.0 to make focused and unfocused identical.
 !! Alt+a / Alt+s adjust the focused window live, to find a value before
 !! committing it here.
