@@ -269,12 +269,14 @@ sigbar
 
 if [ $wall -eq 1 ]; then
 	name=$(readlink "$palette")
+	# what setbg does, without its own notification: the one below says it
 	for f in "$themes/wallpapers/$name".*; do
-		[ -f "$f" ] && setbg "$f" && break
+		[ -f "$f" ] && cp "$f" "$HOME/.config/wall.png" &&
+			xwallpaper --zoom "$HOME/.config/wall.png" && break
 	done
 	if [ ! -f "$f" ]; then
 		echo "retheme: $name has no wallpaper in $themes/wallpapers" >&2
-		pgrep -x dunst >/dev/null && notify-send "No wallpaper for $name" "Put one in ~/.config/theme/wallpapers/$name.jpg"
+		wall=2
 	fi
 fi
 
@@ -286,8 +288,20 @@ if command -v gsettings >/dev/null; then
 	gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
 fi
 
+# One notification for the lot: several at once stack up in dunst and
+# replace each other on the bar before they can be read.
 if pgrep -x dunst >/dev/null; then
-	[ -n "$theme" ] && notify-send "Theme: $theme" "The bar, windows, terminals, notifications and menus have switched."
-	[ $termset -eq 1 ] && notify-send "Terminal theme: $term"
+	body=
+	[ -n "$theme" ] && body="The bar, windows, terminals, notifications and menus have switched."
+	[ $termset -eq 1 ] && [ -n "$theme" ] && body="$body
+Terminal: $term"
+	[ $wall -eq 1 ] && body="${body:+$body
+}Wallpaper: $name"
+	[ $wall -eq 2 ] && body="${body:+$body
+}No wallpaper for $name: put one in ~/.config/theme/wallpapers/$name.jpg"
+	if [ -n "$theme" ]; then notify-send "Theme: $theme" "$body"
+	elif [ $termset -eq 1 ]; then notify-send "Terminal theme: $term" "$body"
+	elif [ $wall -ne 0 ]; then notify-send "Wallpaper: $name" "$body"
+	fi
 fi
 exit 0
