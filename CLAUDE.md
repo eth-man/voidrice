@@ -134,10 +134,11 @@ Registered signals in this fork:
 | 11 | music (via the `mpdupdate` daemon) | 30 | i3-keyboard-layout |
 | 12 | mailbox | 20 | internet (via the `vpnupdate` daemon) |
 | | | 21 | battery (via the `powerupdate` daemon) |
+| | | 22 | barnote (via dunst's `[barnote]` rule) |
 
 **30 is the ceiling.** On Linux `SIGRTMIN` is 34 and `SIGRTMAX` 64, so `RTMIN+31` does not exist and
 `pkill` rejects it. ping-lat and spotifyControls sat on 31 and 32 for years and were never refreshed by
-signal. Pick a free number from 1–2 or 22–28.
+signal. Pick a free number from 1–2 or 23–28.
 
 Adding a module means: write `statusbar/<name>`, `chmod +x`, then register it in **two** places. The bar
 is ablocks, whose blocks are compiled in: add a line to `blocks[]` in `~/ablocks/config.def.h` (name,

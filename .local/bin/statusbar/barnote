@@ -1,0 +1,68 @@
+#!/usr/bin/env sh
+
+# Notification headlines in the bar's empty space: each one fades in, stays
+# a few seconds and fades back out, beside dunst's usual popup.
+#
+# One script, two callers. dunst runs it for every notification (the
+# [barnote] rule in dunstrc), as `barnote appname summary body icon urgency`,
+# and it records the headline; the bar runs it bare, and it shows it.
+# The fade is ablocks' "notein" and "noteout"; i3blocks just shows the text.
+
+note="${XDG_RUNTIME_DIR:-/tmp}/barnote"
+hold=6	# seconds a headline stays
+
+# dunst: record it, then fade out after $hold. A newer note takes the file
+# over, and an older note's timer, finding another id there, leaves it be.
+if [ $# -ge 2 ]; then
+	[ "$(dunstctl is-paused 2>/dev/null)" = true ] && exit
+	text=$(printf '%s' "$2" | head -n1 | tr '\t' ' ')
+	[ -n "$text" ] || exit
+	printf '%s\nin\n%s\n%s\n' "$$" "$5" "$text" > "$note"
+	sigbar 22
+	{
+		sleep "$hold"
+		[ "$(head -n1 "$note" 2>/dev/null)" = "$$" ] || exit
+		sed -i '2s/.*/out/' "$note"
+		sigbar 22
+		sleep 1
+		[ "$(head -n1 "$note" 2>/dev/null)" = "$$" ] && rm -f "$note"
+		sigbar 22
+	} >/dev/null 2>&1 &
+	exit
+fi
+
+case $BLOCK_BUTTON in
+	1) rm -f "$note" ;;
+	3) pgrep -x dunst >/dev/null && notify-send "Notes in the bar" "Every notification's headline fades in here for a few seconds.
+- Left click: hide it now" ;;
+esac
+
+[ -f "$note" ] || exit 0
+{ read -r _; read -r phase; read -r urgency; read -r text ;} < "$note"
+
+. "$HOME/.local/bin/statusbar/sb-theme"
+[ "$urgency" = CRITICAL ] && color=$C_ALERT || color=$C_NORM
+
+# mix A B PCT -- the colour PCT% of the way from A to B
+mix() {
+	a=${1#\#} b=${2#\#} out='#'
+	for i in 1 2 3; do
+		x=$((0x$(printf %s "$a" | cut -c$((2*i-1))-$((2*i)))))
+		y=$((0x$(printf %s "$b" | cut -c$((2*i-1))-$((2*i)))))
+		out=$out$(printf %02x $((x + (y - x) * $3 / 100)))
+	done
+	echo "$out"
+}
+
+# headlines longer than 60 characters lose their tail, then pango-escape
+text=$(printf '%s' "$text" | sed 's/^\(.\{59\}\)..*/\1…/; s/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+fade="$(mix "$C_STRIP" "$color" 25)	$(mix "$C_STRIP" "$color" 50)	$(mix "$C_STRIP" "$color" 75)"
+
+if [ "$phase" = in ]; then
+	sb "$color" "$text"
+	if [ -n "$ABLOCKS" ]; then echo "@notein 0 $fade	$text"; fi
+elif [ -n "$ABLOCKS" ]; then
+	# U+2800: a blank to stand on once the fade is done, until the file goes
+	echo "⠀"
+	echo "@noteout 0 $fade	$text"
+fi

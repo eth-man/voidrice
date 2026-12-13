@@ -107,6 +107,11 @@
 # NOTE: It might be helpful to run dunst -print in a terminal in order
 # to find fitting options for rules.
 
+# Every headline also fades in on the bar for a few seconds (signal 22).
+[barnote]
+    summary = "*"
+    script = ~/.local/bin/statusbar/barnote
+
 #[espeak]
 #    summary = "*"
 #    script = dunst_espeak.sh

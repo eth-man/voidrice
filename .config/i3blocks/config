@@ -3,6 +3,10 @@ separator_block_width=24
 separator=false
 markup=pango
 
+[barnote]
+interval=once
+signal=22
+
 [failed]
 interval=60
 signal=15
