@@ -10,12 +10,15 @@
 
 note="${XDG_RUNTIME_DIR:-/tmp}/barnote"
 hold=6	# seconds a headline stays
+export LC_ALL=C.UTF-8	# count characters, not bytes
 
 # dunst: record it, then fade out after $hold. A newer note takes the file
 # over, and an older note's timer, finding another id there, leaves it be.
 if [ $# -ge 2 ]; then
 	[ "$(dunstctl is-paused 2>/dev/null)" = true ] && exit
-	text=$(printf '%s' "$2" | head -n1 | tr '\t' ' ')
+	# one line, at most 60 characters and 150 bytes, cut whole
+	text=$(printf '%s' "$2" | head -n1 | tr '\t' ' ' |
+		sed 's/^\(.\{59\}\)..*/\1…/' | head -c 150 | iconv -c -f UTF-8 -t UTF-8)
 	[ -n "$text" ] || exit
 	printf '%s\nin\n%s\n%s\n' "$$" "$5" "$text" > "$note"
 	sigbar 22
@@ -54,8 +57,7 @@ mix() {
 	echo "$out"
 }
 
-# headlines longer than 60 characters lose their tail, then pango-escape
-text=$(printf '%s' "$text" | sed 's/^\(.\{59\}\)..*/\1…/; s/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
+text=$(printf '%s' "$text" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g')
 fade="$(mix "$C_STRIP" "$color" 25)	$(mix "$C_STRIP" "$color" 50)	$(mix "$C_STRIP" "$color" 75)"
 
 if [ "$phase" = in ]; then
