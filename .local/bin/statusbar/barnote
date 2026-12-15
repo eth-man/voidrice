@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 
 # Notification headlines in the bar's empty space: each one fades in, stays
-# a few seconds and fades back out, beside dunst's usual popup.
+# as long as dunst's popup does and fades back out with it.
 #
 # One script, two callers. dunst runs it for every notification (the
 # [barnote] rule in dunstrc), as `barnote appname summary body icon urgency`,
@@ -9,11 +9,11 @@
 # The fade is ablocks' "notein" and "noteout"; i3blocks just shows the text.
 
 note="${XDG_RUNTIME_DIR:-/tmp}/barnote"
-hold=6	# seconds a headline stays
 export LC_ALL=C.UTF-8	# count characters, not bytes
 
-# dunst: record it, then fade out after $hold. A newer note takes the file
-# over, and an older note's timer, finding another id there, leaves it be.
+# dunst: record it, then fade out once dunst closes it, timed out or
+# dismissed. A newer note takes the file over, and an older note's watcher,
+# finding another id there, leaves it be.
 if [ $# -ge 2 ]; then
 	[ "$(dunstctl is-paused 2>/dev/null)" = true ] && exit
 	# one line, at most 60 characters and 150 bytes, cut whole
@@ -23,7 +23,14 @@ if [ $# -ge 2 ]; then
 	printf '%s\nin\n%s\n%s\n' "$$" "$5" "$text" > "$note"
 	sigbar 22
 	{
-		sleep "$hold"
+		# through a fifo, not a pipe: a pipe would keep dbus-monitor, and
+		# so this wait, alive until the next signal it had to write
+		fifo=$note.$$
+		mkfifo "$fifo"
+		dbus-monitor --session "type='signal',interface='org.freedesktop.Notifications',member='NotificationClosed'" > "$fifo" &
+		awk -v id="$DUNST_ID" '/member=NotificationClosed/ { f = 1; next } f { f = 0; if ($2 == id) exit }' < "$fifo"
+		kill $!
+		rm -f "$fifo"
 		[ "$(head -n1 "$note" 2>/dev/null)" = "$$" ] || exit
 		sed -i '2s/.*/out/' "$note"
 		sigbar 22
@@ -36,7 +43,7 @@ fi
 
 case $BLOCK_BUTTON in
 	1) rm -f "$note" ;;
-	3) pgrep -x dunst >/dev/null && notify-send "Notes in the bar" "Every notification's headline fades in here for a few seconds.
+	3) pgrep -x dunst >/dev/null && notify-send "Notes in the bar" "Every notification's headline fades in here for as long as its popup shows.
 - Left click: hide it now" ;;
 esac
 
