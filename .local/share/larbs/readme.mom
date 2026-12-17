@@ -104,6 +104,16 @@ the wifi arcs drain when the connection drops, changed digits on the clock roll
 over like a flip clock.
 Several blocks hide their numbers until they change, then fade them away again.
 .PP
+Notifications reach the bar too.
+Each one still pops up in the corner, and its headline also fades into the empty
+space left of the blocks.
+It stays exactly as long as the popup does and fades out as the popup closes,
+whether that's on its own after a few seconds or when you dismiss it with
+\f(CWctrl+space\fP.
+Critical ones show in red and stay until you dismiss them.
+Left click the headline to hide it early.
+While notifications are paused, nothing shows there.
+.PP
 The blocks are compiled into ablocks, in \f(CW~/ablocks/config.h\fP.
 Each one runs a script from \f(CW~/.local/bin/statusbar/\fP, and
 \f(CW~/.local/bin/SCRIPTS.md\fP describes every script in the system.
