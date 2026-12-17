@@ -27,8 +27,12 @@ if [ $# -ge 2 ]; then
 		# so this wait, alive until the next signal it had to write
 		fifo=$note.$$
 		mkfifo "$fifo"
-		dbus-monitor --session "type='signal',interface='org.freedesktop.Notifications',member='NotificationClosed'" > "$fifo" &
-		awk -v id="$DUNST_ID" '/member=NotificationClosed/ { f = 1; next } f { f = 0; if ($2 == id) exit }' < "$fifo"
+		# or for dunst to go, as retheme restarts it: a popup killed with
+		# it is never reported closed, and its headline would stay
+		dbus-monitor --session "type='signal',interface='org.freedesktop.Notifications',member='NotificationClosed'" \
+			"type='signal',member='NameOwnerChanged',arg0='org.freedesktop.Notifications'" > "$fifo" &
+		awk -v id="$DUNST_ID" '/member=NameOwnerChanged/ { exit }
+			/member=NotificationClosed/ { f = 1; next } f { f = 0; if ($2 == id) exit }' < "$fifo"
 		kill $!
 		rm -f "$fifo"
 		[ "$(head -n1 "$note" 2>/dev/null)" = "$$" ] || exit
