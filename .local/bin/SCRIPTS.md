@@ -65,7 +65,6 @@ environment exports a cronjob needs before it can raise notifications.
 
 - `bgcron` -- **(fork)** Rotates the desktop wallpaper from `~/Wallpapers`.
 - `checkup` -- Syncs package repositories and downloads (but does not install) updates.
-- `cronbat` -- Warns via dunst when the battery drops below 25%. Superseded by the `battery` status module, which does this without cron; it is also broken as written, hardcoding `/run/user/1001/bus` for a UID 1000 user.
 - `crontog` -- Not a cronjob itself; toggles all user cronjobs on and off.
 - `newsup` -- Refreshes newsboat feeds and updates the `news` block.
 
