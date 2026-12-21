@@ -60,7 +60,7 @@ RED='<span color="#DC143C">'
 span="</span>"
 
 # change color by Low/High values
-  if [ "$worth" == "0" ]; then
+  if [ "$worth" = "0" ]; then
     color=
   elif ( echo "$worth" | grep -q ^- ); then
     color=$RED
