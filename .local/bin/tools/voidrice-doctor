@@ -82,6 +82,8 @@ if [ -f "$i3cfg" ]; then
 	grep -v '^\s*#' "$i3cfg" | grep -ohE 'exec (--no-startup-id )?[a-z0-9._-]+' |
 	awk '{print $NF}' | sort -u | while read -r c; do
 		[ "$c" = "--no-startup-id" ] && continue
+		# mail is optional: mw (mutt-wizard) is there once it is set up
+		[ "$c" = mw ] && continue
 		command -v "$c" >/dev/null 2>&1 || echo "$c"
 	done > /tmp/vd-missing.$$
 	if [ -s /tmp/vd-missing.$$ ]; then
@@ -141,6 +143,8 @@ prof="$REPO/.profile"
 if [ -f "$prof" ]; then
 	miss=0
 	while IFS= read -r line; do
+		# notmuch's config comes with mail, which is optional
+		case "$line" in *NOTMUCH_CONFIG=*) command -v mw >/dev/null || continue;; esac
 		val=$(echo "$line" | sed 's/.*="//; s/"$//')
 		case "$val" in *'$'*) val=$(eval echo "$val");; esac
 		case "$val" in /*|"$HOME"*) [ -e "$val" ] || { warn "$(echo "$line" | grep -oP '^export \K[A-Z_]+') points at a missing path: $val"; miss=1; };; esac
