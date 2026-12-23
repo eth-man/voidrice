@@ -189,7 +189,7 @@ Test a statusbar module the way i3blocks calls it — as a bare command with the
 
 - `.config/shortcutrc`, `.config/ranger/shortcuts.conf`, `.config/vifm/vifmshortcuts` are all regenerated
   by `.local/bin/tools/shortcuts` from `.config/bmdirs` and `.config/bmfiles`. Edit the `bm*` source files.
-- `.config/x11/colors`, `.config/dunst/dunstrc.d/palette.conf`, `.config/gtk-{3,4}.0/gtk.css` and `.config/zathura/palette` are written by `retheme` from
+- `.config/x11/colors`, `.config/dunst/dunstrc.d/palette.conf`, `.config/gtk-{3,4}.0/gtk.css`, `.config/zathura/palette` and `.config/ablocks/colors` (the bar's animation colours, which ablocks rereads on `sigbar`) are written by `retheme` from
   the theme `.config/theme/palette` links to. Edit the theme, then `retheme` (live) and
   `retheme -d ~/voidrice-repo` (repo);
   `voidrice-doctor` fails when they are out of step.
