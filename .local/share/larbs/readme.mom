@@ -114,6 +114,11 @@ Critical ones show in red and stay until you dismiss them.
 Left click the headline to hide it early.
 While notifications are paused, nothing shows there.
 .PP
+A terminal command that takes ten seconds or more says so when it ends, unless
+you are looking at its terminal: \(lqpacman -Syu finished \(md 3m12s\(rq, or in red,
+\(lqrsync failed (23) \(md 41s\(rq.
+Start a long update, go do something else, and the bar tells you when to come back.
+.PP
 The blocks are compiled into ablocks, in \f(CW~/ablocks/config.h\fP.
 Each one runs a script from \f(CW~/.local/bin/statusbar/\fP, and
 \f(CW~/.local/bin/SCRIPTS.md\fP describes every script in the system.

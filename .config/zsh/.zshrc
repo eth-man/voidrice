@@ -51,8 +51,19 @@ zle -N zle-line-init
 
 # Use beam shape cursor on startup.
 echo -ne '\e[5 q'
-# Use beam shape cursor for each new prompt.
-preexec() { echo -ne '\e[5 q' ;}
+# Use beam shape cursor for each new prompt, and time each command.
+preexec() { echo -ne '\e[5 q'; cmd=$1 start=$SECONDS ;}
+
+# A command that took 10s or more says so when it ends, unless its terminal
+# is the window in front: the headline shows on the bar, red if it failed.
+precmd() {
+	local e=$? t=$((SECONDS - ${start:-SECONDS})) d
+	unset start
+	[ $t -ge 10 ] && [ -n "$WINDOWID" ] && [ "$(xdotool getactivewindow 2>/dev/null)" != "$WINDOWID" ] || return
+	d=$((t % 60))s; [ $t -ge 60 ] && d=$((t / 60))m$d
+	if [ $e -eq 0 ]; then notify-send "${cmd%%$'\n'*} finished · $d"
+	else notify-send -u critical "${cmd%%$'\n'*} failed ($e) · $d"; fi
+}
 
 # Use lf to switch directories and bind it to ctrl-o
 lfcd () {
