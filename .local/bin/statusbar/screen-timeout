@@ -21,7 +21,7 @@ case "$BLOCK_BUTTON" in
     ;;
   3)
     # Right click: Display options menu
-    choice=$(echo "1 Hour\n30 Minutes\n15 Minutes\n1 Minute\nNever" | dmenu -p "Screen Timeout:")
+    choice=$(printf "1 Hour\n30 Minutes\n15 Minutes\n1 Minute\nNever\n" | dmenu -p "Screen Timeout:")
 
     case "$choice" in
       "1 Hour")
