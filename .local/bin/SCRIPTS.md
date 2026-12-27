@@ -48,7 +48,7 @@ is refreshed on demand by `sigbar N`.
 - `sb-theme` -- **(fork)** Not a module: sources the desktop's palette, `~/.config/theme/palette` (`C_NORM`, `C_DIM`, `C_OK`, `C_INFO`, `C_WARN`, `C_ALERT`, `C_ACCENT`, ...), and adds an `sb()` helper, so every module colours by name and the whole bar is recoloured from one file.
 - `sb-bluetooth` -- **(fork)** Bluetooth state. Distinguishes off, blocked by rfkill, scanning, and connected; when a device is connected it shows an icon matching the device class (headset, phone, mouse, keyboard) plus that device's own battery when it reports one, marked below 20%. Left click opens `dmenu-bluetooth`, middle click toggles adapter power (clearing an rfkill block first). Signal 17.
 - `sb-price` -- **(fork)** Cryptocurrency ticker. Signal 29.
-- `screen-timeout` -- **(fork)** Toggles and displays the DPMS screen timeout.
+- `screen-timeout` -- **(fork)** Toggles and displays the screen timeout: the screen blanks and locks after it.
 - `spotifyControls`, `spotifyPlay` -- **(fork)** Spotify transport controls and now-playing. Signal 19.
 - `tasks` -- **(fork)** Outstanding background jobs queued with task spooler by `qndl`/`queueandnotify`, shown as total(queued). Hidden when the queue is empty. Signal 16.
 - `powerupdate` -- **(fork)** Daemon that refreshes the `battery` block (signal 21) whenever udev reports a power_supply change, so plugging the charger in shows at once, with the purple plug-in animation under ablocks. Started from `xprofile`, like `vpnupdate`.
@@ -124,7 +124,7 @@ Bound to keys in `~/.config/i3/config`; mostly dmenu interfaces.
 - `hover` -- Floats the focused window into a bottom corner at a third of screen size.
 - `i3resize`, `winresize` -- Window resizing, mapped to `$mod+Y/U/I/O`.
 - `killrecording` -- Ends a recording cleanly. `$mod+Delete`.
-- `lockscreen` -- **(fork, new)** Screen locker behind `$mod+x`. Pauses mpd and every mpv instance, mutes, runs `slock`, then restores the previous mute state. Replaces an inline `xset ... && mpc pause && pauseallmpv && slock` chain in the i3 config, which left the screen unlocked whenever `mpc pause` failed.
+- `lockscreen` -- **(fork, new)** Screen locker behind `$mod+x`, which xss-lock (started in xprofile) also runs when the screen saver starts and before sleep, holding the sleep back a second until slock covers the screen. Pauses mpd and every mpv instance, mutes, switches to a `us` layout for the password, runs `slock`, then restores the previous layout and mute state. Replaces an inline `xset ... && mpc pause && pauseallmpv && slock` chain in the i3 config, which left the screen unlocked whenever `mpc pause` failed.
 - `maconv` -- **(fork)** Converts a MAC address between Cisco, Windows and Unix notation. Reached through `cabl`.
 - `maimpick` -- Screenshot picker: area, window or full screen, to file or clipboard.
 - `mounter` -- **(fork, new)** Mounts USB drives, LUKS volumes and Android phones. `$mod+F9`. Supersedes `dmenumount`, which could not handle encrypted drives; also tries a bare `mount` first so fstab entries just work.

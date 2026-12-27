@@ -298,7 +298,7 @@ so nothing is ever overwritten.
 .ITEM
 \f(CWMod+Backspace\fP \(en the session menu: lock, sleep, hibernate, reboot, shut down, restart i3, leave i3, screen off
 .ITEM
-\f(CWMod+x\fP \(en lock the screen
+\f(CWMod+x\fP \(en lock the screen. It also locks by itself when the screen times out, and before the laptop sleeps, lid closed or not.
 .ITEM
 \f(CWMod+Shift+x\fP / \f(CWMod+Shift+Backspace\fP \(en shut down / reboot (both ask first)
 .ITEM
@@ -379,7 +379,7 @@ Middle click turns bluetooth off and on.
 .ITEM
 \fBTasks\fP \(en jobs queued with the task spooler.
 .ITEM
-\fBScreen timeout\fP \(en how long until the screen blanks; right click to change it.
+\fBScreen timeout\fP \(en how long until the screen blanks and locks; right click to change it.
 .ITEM
 \fBRepo\fP \(en whether these dotfiles have changes to pull, push or commit
 (optional, off on some machines).

@@ -32,3 +32,4 @@ picom &			# compositor: transparency, shadows, the opacity rules
 dunst &			# notifications
 xset r rate 300 50 &	# faster key repeat
 unclutter &		# hide the mouse when idle
+xss-lock -l -- lockscreen &	# lock when the screen saver starts and before sleep

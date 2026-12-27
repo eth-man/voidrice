@@ -15,8 +15,8 @@ case "$choice" in
 	*lock)		lockscreen ;;
 	*'leave i3')	i3-msg exit ;;
 	*'restart i3')	i3-msg restart ;;
-	*sleep)		lockscreen & sleep 1 ; $ctl suspend ;;
-	*hibernate)	lockscreen & sleep 1 ; $ctl hibernate ;;
+	*sleep)		$ctl suspend ;;	# xss-lock locks on the way down
+	*hibernate)	$ctl hibernate ;;
 	*reboot)	$ctl reboot ;;
 	*shutdown)	$ctl poweroff ;;
 	*'display off')	xset dpms force off ;;

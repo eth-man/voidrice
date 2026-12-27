@@ -6,9 +6,6 @@
 #
 # export TERMINAL="st"
 
-# auto lock screen
-exec_always xautolock -time 5 -locker auto_lock_screen
-
 # #---Basic Definitions---# #
 set $inner_gaps 11
 set $outer_gaps 10

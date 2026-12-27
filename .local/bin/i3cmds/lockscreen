@@ -1,12 +1,16 @@
 #!/usr/bin/env sh
 
-# Screen locker, bound to XF86ScreenSaver and XF86Suspend in the i3 config.
-# Pauses all audio before locking and restores the previous mute state after,
-# so locking never leaves music playing to an empty room.
+# Screen locker, bound to $mod+x, and run by xss-lock (xprofile) when the
+# screen saver starts or the machine is about to sleep. Pauses all audio
+# before locking and restores the previous mute state after, so locking
+# never leaves music playing to an empty room.
 
 ifinstalled slock || exit 1
+pgrep -x slock >/dev/null && exit	# locked already
 
 was_muted="$(pulsemixer --get-mute 2>/dev/null)"
+layout="$(setxkbmap -query | awk '/^layout/ {print $2}')"
+variant="$(setxkbmap -query | awk '/^variant/ {print $2}')"
 
 mpc pause >/dev/null 2>&1 &
 pauseallmpv &
@@ -14,10 +18,22 @@ pulsemixer --mute >/dev/null 2>&1
 
 # Force a Latin layout first: the password cannot be typed on a non-Latin
 # layout, and slock gives no visual feedback to reveal what went wrong.
-setxkbmap us
+setxkbmap -layout us -variant ""
 
-slock
+# Going to sleep, xss-lock holds the sleep back until we close this fd.
+# slock cannot do that itself, so give it a second to cover the screen.
+if [ -e "/dev/fd/${XSS_SLEEP_LOCK_FD:--1}" ]; then
+	eval "slock $XSS_SLEEP_LOCK_FD<&- &"
+	sleep 1
+	eval "exec $XSS_SLEEP_LOCK_FD<&-"
+	wait
+else
+	slock
+fi
+
+setxkbmap -layout "$layout" -variant "$variant"
 
 # Only unmute if we were the ones who muted it.
 [ "$was_muted" = "0" ] && pulsemixer --unmute >/dev/null 2>&1
 sigbar 10
+sigbar 30
