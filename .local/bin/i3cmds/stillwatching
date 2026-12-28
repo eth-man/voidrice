@@ -1,0 +1,27 @@
+#!/usr/bin/env sh
+
+# Lock even while a video plays. mpv holds the screen saver off, so a laptop
+# left playing never locks by itself. This counts real input instead, which
+# no player can fake: after 30 minutes (or the screen timeout, if longer)
+# without a key, click or mouse move, it asks, and locks 30 seconds later
+# unless you answer by touching anything. "Never" in screen-timeout turns
+# it off too, and so does the switch in its menu. Started from xprofile.
+
+away=1800 grace=30 off="${XDG_RUNTIME_DIR:-/tmp}/stillwatching-off"
+
+# input SECONDS -- true if a key, click or mouse move comes within SECONDS
+input() {
+	timeout "$1" stdbuf -oL xinput test-xi2 --root 2>/dev/null |
+		grep -qm1 -E 'Raw(KeyPress|ButtonPress|Motion)'
+}
+
+while :; do
+	t=$(xset q | awk '/timeout:/ {print $2}')
+	[ "${t:-0}" -eq 0 ] || [ -e "$off" ] && { sleep 60; continue ;}	# turned off
+	[ "$t" -gt "$away" ] || t=$away
+	input "$t" && continue
+	pgrep -x slock >/dev/null && continue	# locked already
+	notify-send -u critical -t $((grace * 1000)) "Still watching?" \
+		"Locking in ${grace}s. Move the mouse or press a key to stay."
+	input "$grace" && dunstctl close || lockscreen
+done

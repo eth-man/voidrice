@@ -48,7 +48,7 @@ is refreshed on demand by `sigbar N`.
 - `sb-theme` -- **(fork)** Not a module: sources the desktop's palette, `~/.config/theme/palette` (`C_NORM`, `C_DIM`, `C_OK`, `C_INFO`, `C_WARN`, `C_ALERT`, `C_ACCENT`, ...), and adds an `sb()` helper, so every module colours by name and the whole bar is recoloured from one file.
 - `sb-bluetooth` -- **(fork)** Bluetooth state. Distinguishes off, blocked by rfkill, scanning, and connected; when a device is connected it shows an icon matching the device class (headset, phone, mouse, keyboard) plus that device's own battery when it reports one, marked below 20%. Left click opens `dmenu-bluetooth`, middle click toggles adapter power (clearing an rfkill block first). Signal 17.
 - `sb-price` -- **(fork)** Cryptocurrency ticker. Signal 29.
-- `screen-timeout` -- **(fork)** Toggles and displays the screen timeout: the screen blanks and locks after it.
+- `screen-timeout` -- **(fork)** Toggles and displays the screen timeout: the screen blanks and locks after it, 5 minutes from login. Its menu also switches `stillwatching` off and on.
 - `spotifyControls`, `spotifyPlay` -- **(fork)** Spotify transport controls and now-playing. Signal 19.
 - `tasks` -- **(fork)** Outstanding background jobs queued with task spooler by `qndl`/`queueandnotify`, shown as total(queued). Hidden when the queue is empty. Signal 16.
 - `powerupdate` -- **(fork)** Daemon that refreshes the `battery` block (signal 21) whenever udev reports a power_supply change, so plugging the charger in shows at once, with the purple plug-in animation under ablocks. Started from `xprofile`, like `vpnupdate`.
@@ -128,13 +128,14 @@ Bound to keys in `~/.config/i3/config`; mostly dmenu interfaces.
 - `maconv` -- **(fork)** Converts a MAC address between Cisco, Windows and Unix notation. Reached through `cabl`.
 - `maimpick` -- Screenshot picker: area, window or full screen, to file or clipboard.
 - `mounter` -- **(fork, new)** Mounts USB drives, LUKS volumes and Android phones. `$mod+F9`. Supersedes `dmenumount`, which could not handle encrypted drives; also tries a bare `mount` first so fstab entries just work.
-- `mpv-hover` -- **(fork)** Plays a copied video url in a floating mpv window. Reached through `cabl`.
+- `mpv-hover` -- **(fork)** Plays a copied video url in a floating, sticky mpv window in the bottom right corner, at up to 720p; a second url joins the queue of the running mpv. Reached through `cabl`.
 - `openvpn` -- **(fork)** Picks a `.ovpn` profile from `~/.local/ovpn-config` and connects.
 - `oui-lookup` -- **(fork)** Looks up a MAC address vendor in the Wireshark `manuf` database, cached at `~/.local/share/manuf` and refreshed monthly. Reached through `cabl`.
 - `prompt` -- Yes/No confirmation prompt used by the destructive bindings. Drawn in the palette, with the alert red for the selection.
 - `samedir` -- Opens a terminal in the focused window's directory. `Mod+Shift+Return`. Walks the process tree outward and takes the first process with a usable cwd; the previous version took whichever process sorted last in `pstree`, which landed in `$HOME` whenever the shell had a child running.
 - `showclip` -- Shows the clipboard and primary selection as notifications.
 - `sshmenu` -- **(fork)** Picks a host from `~/.ssh/config` and connects. `$mod+Ctrl+s`.
+- `stillwatching` -- **(fork, new)** Locks a laptop left playing a video, which holds the screen saver off: after 30 minutes without a key, click or mouse move (or the screen timeout, if longer), it asks, and runs `lockscreen` 30 seconds later unless touched. Off with the timeout's "Never" or the switch in the `screen-timeout` menu. Started from `xprofile`.
 - `sysact` -- **(fork, new)** Session and power menu: lock, leave/restart i3, sleep, hibernate, reboot, shutdown, display off. `$mod+BackSpace`.
 - `td-toggle` -- Starts or stops `transmission-daemon`. `$mod+F7`.
 - `tmuxdd` -- Startup script for the dropdown terminal.

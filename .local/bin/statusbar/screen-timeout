@@ -21,7 +21,9 @@ case "$BLOCK_BUTTON" in
     ;;
   3)
     # Right click: Display options menu
-    choice=$(printf "1 Hour\n30 Minutes\n15 Minutes\n1 Minute\nNever\n" | dmenu -p "Screen Timeout:")
+    off="${XDG_RUNTIME_DIR:-/tmp}/stillwatching-off"
+    [ -e "$off" ] && watch="Still watching check: turn on" || watch="Still watching check: turn off"
+    choice=$(printf "1 Hour\n30 Minutes\n15 Minutes\n5 Minutes\n1 Minute\nNever\n%s\n" "$watch" | dmenu -p "Screen Timeout:")
 
     case "$choice" in
       "1 Hour")
@@ -33,6 +35,9 @@ case "$BLOCK_BUTTON" in
       "15 Minutes")
         set_timeout 900 "Screen timeout set to 15 minutes."
         ;;
+      "5 Minutes")
+        set_timeout 300 "Screen timeout set to 5 minutes."
+        ;;
       "1 Minute")
         set_timeout 60 "Screen timeout set to 1 minute."
         ;;
@@ -40,6 +45,14 @@ case "$BLOCK_BUTTON" in
         xset -dpms
         xset s off
         notify-send "Screen Timeout" "Screen timeout disabled."
+        ;;
+      *"turn off")
+        touch "$off"
+        notify-send "Screen Timeout" "No more asking while a video plays: it can play on unlocked."
+        ;;
+      *"turn on")
+        rm -f "$off"
+        notify-send "Screen Timeout" "Locks again after 30 minutes without input, even while a video plays."
         ;;
       "") # dmenu cancelled
         ;;

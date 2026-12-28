@@ -32,4 +32,6 @@ picom &			# compositor: transparency, shadows, the opacity rules
 dunst &			# notifications
 xset r rate 300 50 &	# faster key repeat
 unclutter &		# hide the mouse when idle
+xset s 300 300 dpms 0 0 300 &	# blank and lock after 5 minutes; the screen-timeout block changes it
 xss-lock -l -- lockscreen &	# lock when the screen saver starts and before sleep
+stillwatching &		# and when nobody has touched anything for 30 minutes, video or not

@@ -357,6 +357,23 @@ it: open or play a link, play a video in a floating window, turn a MAC address i
 Cisco, Windows or Unix notation or look up its vendor, make a QR code.
 To add your own action, put a guarded line defining a shell function in
 \f(CWcabl\fP; the menu lists the function names, so name it what you want to see.
+.HEADING 2 "Videos in a corner"
+.PP
+Copy a YouTube, Twitch, Vimeo or similar link, press \f(CWMod+c\fP and pick
+\f(CWmpv-hover\fP.
+The video plays in a small floating window in the bottom right corner, at up to 720p,
+and follows you to every workspace, so you can keep working while it plays.
+Copy another link and pick it again to add that video to the queue instead of opening
+a second window.
+\f(CWMod+Shift+b\fP and \f(CWMod+Shift+n\fP float any window into the left or
+right corner the same way.
+.PP
+A playing video keeps the screen on and unlocked, so a laptop left playing would never
+lock.
+If nobody touches the keyboard, touchpad or mouse for 30 minutes, a notification asks
+whether you are still watching, and the screen locks 30 seconds later unless you move
+the mouse or press a key.
+The screen timeout block's menu turns this off.
 .HEADING 2 "Status bar blocks you won't find upstream"
 .LI
 .ITEM
@@ -379,7 +396,7 @@ Middle click turns bluetooth off and on.
 .ITEM
 \fBTasks\fP \(en jobs queued with the task spooler.
 .ITEM
-\fBScreen timeout\fP \(en how long until the screen blanks and locks; right click to change it.
+\fBScreen timeout\fP \(en how long until the screen blanks and locks, 5 minutes to begin with; right click to change it, or to turn off the still-watching check for videos.
 .ITEM
 \fBRepo\fP \(en whether these dotfiles have changes to pull, push or commit
 (optional, off on some machines).
