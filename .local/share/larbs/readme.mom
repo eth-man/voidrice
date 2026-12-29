@@ -298,7 +298,7 @@ so nothing is ever overwritten.
 .ITEM
 \f(CWMod+Backspace\fP \(en the session menu: lock, sleep, hibernate, reboot, shut down, restart i3, leave i3, screen off
 .ITEM
-\f(CWMod+x\fP \(en lock the screen. It also locks by itself when the screen times out, and before the laptop sleeps, lid closed or not.
+\f(CWMod+x\fP \(en lock the screen (\fBfork:\fP it also locks by itself, see below)
 .ITEM
 \f(CWMod+Shift+x\fP / \f(CWMod+Shift+Backspace\fP \(en shut down / reboot (both ask first)
 .ITEM
@@ -310,7 +310,7 @@ so nothing is ever overwritten.
 .ITEM
 \f(CWMod+F3\fP \(en choose which screens to use; \f(CWMod+Shift+F3\fP \(en \fBfork:\fP apply a saved screen layout, for docking
 .ITEM
-\f(CWMod+F4\fP \(en sleep (asks first)
+\f(CWMod+F4\fP \(en hibernate (asks first)
 .ITEM
 \f(CWMod+F5\fP \(en restart NetworkManager
 .ITEM
@@ -368,12 +368,34 @@ a second window.
 \f(CWMod+Shift+b\fP and \f(CWMod+Shift+n\fP float any window into the left or
 right corner the same way.
 .PP
-A playing video keeps the screen on and unlocked, so a laptop left playing would never
-lock.
-If nobody touches the keyboard, touchpad or mouse for 30 minutes, a notification asks
-whether you are still watching, and the screen locks 30 seconds later unless you move
-the mouse or press a key.
-The screen timeout block's menu turns this off.
+A playing video holds the screen lock off; the next section says what keeps a laptop
+left playing from staying unlocked.
+.HEADING 2 "Locking the screen"
+.PP
+\f(CWMod+x\fP locks the screen, and so does \fIlock\fP in the
+\f(CWMod+Backspace\fP menu.
+It also locks by itself:
+.LI
+.ITEM
+when nobody has touched the keyboard, touchpad or mouse for the screen timeout,
+5 minutes unless you change it with a right click on the screen timeout block;
+.ITEM
+before the laptop sleeps or hibernates, however it got there: the lid, \f(CWMod+F4\fP or the menu.
+It wakes up locked;
+.ITEM
+during a video, which keeps the screen on: after 30 minutes without input a
+notification asks whether you are still watching, and the screen locks 30 seconds
+later unless you move the mouse or press a key.
+The screen timeout block's menu turns this check off, and \fINever\fP turns off both
+kinds of idle lock.
+.LIST OFF
+.PP
+Locking pauses the music and every mpv window and mutes the sound, and unlocking puts
+the sound back the way it was.
+The password is always typed on the US layout, whatever layout you were using;
+after you unlock you get your own layout back.
+There is no box to type into: just type the password and press Enter.
+The screen stays black, turns blue while you type and red after a wrong password.
 .HEADING 2 "Status bar blocks you won't find upstream"
 .LI
 .ITEM
