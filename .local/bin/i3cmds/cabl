@@ -1,32 +1,40 @@
 #!/usr/bin/env bash
-# Dependencies are xclip and xorg-xprop.
-# qrencode required for qrcode generation.
-# groff/zathura required for man pages.
 
-prim="$(xclip -o)"; [ -z "$prim" ] && exit
+# The clipboard plumber, $mod+c: offers what can be done with the selection.
+# Each handler is a function, defined only when it applies, and the menu
+# lists them by name. Bash, for declare -F and the dashes in the names.
+# Needs xclip and xdotool; qrencode for qrcode, groff for manual.
 
-PID=$(xprop -id "$(xprop -root | awk '/_NET_ACTIVE_WINDOW\(WINDOW\)/{print $NF}')" | grep -m 1 PID | cut -d " " -f 3)
-PID=$(echo "$(pstree -lpA "$PID" | tail -n 1)" | awk -F'---' '{print $NF}' | sed -re 's/[^0-9]//g')
-cd "$(readlink /proc/"$PID"/cwd)"
+prim="$(xclip -o)"; [ -n "$prim" ] || exit
+
+# Relative paths are relative to the focused terminal's shell.
+pid=$(xdotool getactivewindow getwindowpid 2>/dev/null)
+cd -P "/proc/$(pgrep -n -P "$pid" || echo "$pid")/cwd" 2>/dev/null
 [ -f "$prim" ] && xdg-open "$prim" && exit
 [ -d "$prim" ] && "$TERMINAL" -e "$FILE" "$prim" && exit
 
-websearch() { "$BROWSER" "https://duckduckgo.com/?q=$@" ;}
-wikipedia() { "$BROWSER" "https://en.wikipedia.org/wiki/$@" ;}
-wiktionary() { "$BROWSER" "https://en.wiktionary.org/wiki/$@" ;}
-maps() { "$BROWSER" "https://www.openstreetmap.org/search?query=$@" ;}
-ebay() { "$BROWSER" "https://www.ebay.com/sch/$@" ;}
+has() { printf '%s' "$prim" | grep -qiE "$1" ;}
 
-echo "$prim" | grep "^.*\.[A-Za-z]\+.*" >/dev/null && gotourl() { "$BROWSER" "$@" ;}
-echo "$prim" | grep "^.*@.*\.[A-Za-z]\+$" >/dev/null && email() { xdg-email "$@" ;}
-echo "$prim" | grep -iE "[0-9A-F]{2}([:-][0-9A-F]{2}){5}|[0-9A-F]{4}(\.[0-9A-F]{4}){2}" >/dev/null && {
-	󰈀_mac-converter() { "maconv" "$@" ;}
-	mac-vendor-lookup() { "oui-lookup" "$@" ;}
+websearch() { "$BROWSER" "https://duckduckgo.com/?q=$1" ;}
+wikipedia() { "$BROWSER" "https://en.wikipedia.org/wiki/$1" ;}
+wiktionary() { "$BROWSER" "https://en.wiktionary.org/wiki/$1" ;}
+maps() { "$BROWSER" "https://www.openstreetmap.org/search?query=$1" ;}
+ebay() { "$BROWSER" "https://www.ebay.com/sch/$1" ;}
+
+has '\.[a-z]+' && gotourl() { "$BROWSER" "$1" ;}
+has '^[^ ]+@[^ ]+\.[a-z]+$' && email() { xdg-email "$1" ;}
+has '[0-9a-f]{2}([:-][0-9a-f]{2}){5}|[0-9a-f]{4}(\.[0-9a-f]{4}){2}' && {
+	mac-convert() { maconv "$1" ;}
+	mac-vendor() { oui-lookup "$1" ;}
 }
-echo "$prim" | grep -i 'youtube.\|youtu.\|twitter.com\|twitch.tv\|fb.watch\|vimeo.com\|instagram.com\|tiktok.com' >/dev/null && _mpv-hover_() { "mpv-hover" "$@" ;}
-command -v qrencode >/dev/null && qrcode() { qrencode "$@" -s 10 -o /tmp/qr.png && xdg-open /tmp/qr.png ;}
-man -k "^$prim$" >/dev/null && manual() { man -Tpdf "$prim" | zathura - ;}
+has 'youtu|twitch\.tv|vimeo\.com|fb\.watch|twitter\.com|instagram\.com|tiktok\.com' &&
+	mpv-hover() { command mpv-hover "$1" ;}
+command -v qrencode >/dev/null && qrcode() {
+	qrencode -s 10 -o "${XDG_RUNTIME_DIR:-/tmp}/qr.png" "$1" &&
+		xdg-open "${XDG_RUNTIME_DIR:-/tmp}/qr.png"
+}
+man -k "^$prim$" >/dev/null 2>&1 && manual() { man -Tpdf "$1" | zathura - ;}
 
-func="$(declare -F | awk '{print $3}' | dmenu -p "Plumb \"$(echo "$prim" | cut -c -30)\" to?" -i -l 15)"
-
-[ -z "$func" ] || "$func" "$prim"
+func="$(declare -F | awk '$3 != "has" {print $3}' |
+	dmenu -i -l 15 -p "Plumb \"$(printf '%s' "$prim" | head -n1 | cut -c -30)\" to?")"
+[ -n "$func" ] && "$func" "$prim"

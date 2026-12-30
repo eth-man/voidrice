@@ -208,8 +208,9 @@ deliberately keeps i3/i3blocks, ranger and the sub-directory layout. Port indivi
 
 `i3cmds/cabl` (`mod+c`) is the clipboard "plumber" and the entry point for several of these: it inspects
 the X selection, defines a shell function per applicable handler, and offers them in dmenu. To make a new
-script reachable from it, add a guarded `... && funcname() { yourscript "$@" ;}` line — the dmenu list is
-built from `declare -F`, so the function name is what the user sees.
+script reachable from it, add a guarded `has 'regex' && funcname() { yourscript "$1" ;}` line — the dmenu list is
+built from `declare -F`, so the function name is what the user sees. A function named after its script
+calls it as `command name`, or it calls itself forever.
 
 ## Multiple machines
 

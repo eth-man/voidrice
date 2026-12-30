@@ -108,7 +108,7 @@ Run manually or bound from within vim and other programs.
 
 Bound to keys in `~/.config/i3/config`; mostly dmenu interfaces.
 
-- `cabl` -- **(fork)** The clipboard "plumber", `$mod+c`. Inspects the X selection, defines a shell function for each applicable handler, and offers them in dmenu. Because the menu is built from `declare -F`, adding a handler means adding a guarded `... && name() { script "$@" ;}` line and the function name is what the user sees.
+- `cabl` -- **(fork)** The clipboard "plumber", `$mod+c`. Inspects the X selection, defines a shell function for each applicable handler, and offers them in dmenu. Because the menu is built from `declare -F`, adding a handler means adding a guarded `has 'regex' && name() { script "$1" ;}` line and the function name is what the user sees. Relative paths resolve against the focused terminal's shell.
 - `camtoggle` -- Starts or kills the webcam preview.
 - `ddspawn` -- Creates, shows and hides the dropdown terminal (`$mod+u`) and calculator (`$mod+a`).
 - `displayselect` -- Choose which displays to use. `$mod+F3`.
