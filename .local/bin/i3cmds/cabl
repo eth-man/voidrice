@@ -20,6 +20,11 @@ wikipedia() { "$BROWSER" "https://en.wikipedia.org/wiki/$1" ;}
 wiktionary() { "$BROWSER" "https://en.wiktionary.org/wiki/$1" ;}
 maps() { "$BROWSER" "https://www.openstreetmap.org/search?query=$1" ;}
 ebay() { "$BROWSER" "https://www.ebay.com/sch/$1" ;}
+command -v qrencode >/dev/null && qrcode() {
+	qrencode -s 10 -o "${XDG_RUNTIME_DIR:-/tmp}/qr.png" "$1" &&
+		xdg-open "${XDG_RUNTIME_DIR:-/tmp}/qr.png"
+}
+always=$(declare -F | awk '$3 != "has" {print $3}')
 
 has '\.[a-z]+' && gotourl() { "$BROWSER" "$1" ;}
 has '^[^ ]+@[^ ]+\.[a-z]+$' && email() { xdg-email "$1" ;}
@@ -29,12 +34,9 @@ has '[0-9a-f]{2}([:-][0-9a-f]{2}){5}|[0-9a-f]{4}(\.[0-9a-f]{4}){2}' && {
 }
 has 'youtu|twitch\.tv|vimeo\.com|fb\.watch|twitter\.com|instagram\.com|tiktok\.com' &&
 	mpv-hover() { command mpv-hover "$1" ;}
-command -v qrencode >/dev/null && qrcode() {
-	qrencode -s 10 -o "${XDG_RUNTIME_DIR:-/tmp}/qr.png" "$1" &&
-		xdg-open "${XDG_RUNTIME_DIR:-/tmp}/qr.png"
-}
 man -k "^$prim$" >/dev/null 2>&1 && manual() { man -Tpdf "$1" | zathura - ;}
 
-func="$(declare -F | awk '$3 != "has" {print $3}' |
+# What fits the selection first, then the searches that are always there.
+func="$({ declare -F | awk '$3 != "has" {print $3}' | grep -vxF "$always"; echo "$always" ;} |
 	dmenu -i -l 15 -p "Plumb \"$(printf '%s' "$prim" | head -n1 | cut -c -30)\" to?")"
 [ -n "$func" ] && "$func" "$prim"
