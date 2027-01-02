@@ -6,12 +6,15 @@
 # Needs xclip and xdotool; qrencode for qrcode, groff for manual.
 
 prim="$(xclip -o)"; [ -n "$prim" ] || exit
+prim=${prim#file://}; prim=${prim/#\~/$HOME}
 
-# Relative paths are relative to the focused terminal's shell.
+# Relative paths are relative to what runs in the focused terminal: its
+# newest child, and that one's, down to the end (the shell, ranger, nvim).
 pid=$(xdotool getactivewindow getwindowpid 2>/dev/null)
-cd -P "/proc/$(pgrep -n -P "$pid" || echo "$pid")/cwd" 2>/dev/null
-[ -f "$prim" ] && xdg-open "$prim" && exit
-[ -d "$prim" ] && "$TERMINAL" -e "$FILE" "$prim" && exit
+while c=$(pgrep -n -P "$pid"); do pid=$c; done
+cd -P "/proc/$pid/cwd" 2>/dev/null
+[ -f "$prim" ] && exec xdg-open "$prim"
+[ -d "$prim" ] && exec "$TERMINAL" -e "$FILE" "$prim"
 
 has() { printf '%s' "$prim" | grep -qiE "$1" ;}
 
